@@ -322,6 +322,12 @@ of starting over (a cache save over GitHub's 10 GB limit only warns; the build s
   and `autocatalyst.sh` rewrites the line to the synced gentoo tree HEAD (or `--snapshot <ref>`)
   before building. Note: `profile: default/linux/amd64/23.0/desktop` must still exist in that tree
   (23.0 profiles are still shipped, but this is the thing to re-check on a future sync).
+- Catalyst builds the ISO's loader images with `grub-mkrescue` **inside the livecd chroot**, so
+  that chroot's `sys-boot/grub` must be built for both `pc` and `efi-64`
+  (`config/stages/package.use/vim`). With only `grub_platforms_efi-32`, `/usr/lib/grub` holds just
+  `i386-efi`: there is no `i386-pc` core image for BIOS/CSM boot and no `x86_64-efi` image a 64-bit
+  UEFI firmware can load. A broken image like that reaches GRUB and then aborts with
+  `unaligned pointer 0x…` / `Aborted. Press any key to exit.` and no other message.
 - The ISO boot theme is the repository-local `cdtar/grub-theme-natural-gentoo-remastered.tar.bz2`.
   `autocatalyst.sh` copies it into `build/cdtar/` and points the generated spec at that absolute
   path, so Catalyst's early cdtar lookup does not depend on the checkout path;

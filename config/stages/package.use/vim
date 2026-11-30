@@ -19,4 +19,10 @@ app-editors/vim lua luajit perl python ruby terminal vim-pager
 >=sys-apps/util-linux-2.38.1-r2 tty-helpers
 # required by dev-util/catalyst-9999::gentoo[iso]
 # required by catalyst (argument)
->=sys-boot/grub-2.06-r7 grub_platforms_efi-32
+# required by dev-util/catalyst-9999::gentoo[iso]
+# required by catalyst (argument)
+# The livecd chroot's grub is what catalyst's grub-mkrescue builds the ISO's
+# loader images from, and an amd64 ISO needs both: i386-pc (BIOS/CSM core
+# image) and x86_64-efi (64-bit UEFI). grub_platforms_efi-32 on its own leaves
+# /usr/lib/grub with only i386-efi, so neither image can be built.
+>=sys-boot/grub-2.06-r7 mount grub_platforms_pc grub_platforms_efi-64
