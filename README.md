@@ -325,9 +325,10 @@ of starting over (a cache save over GitHub's 10 GB limit only warns; the build s
 - Catalyst builds the ISO's loader images with `grub-mkrescue` **inside the livecd chroot**, so
   that chroot's `sys-boot/grub` must be built for both `pc` and `efi-64`
   (`config/stages/package.use/vim`). With only `grub_platforms_efi-32`, `/usr/lib/grub` holds just
-  `i386-efi`: there is no `i386-pc` core image for BIOS/CSM boot and no `x86_64-efi` image a 64-bit
-  UEFI firmware can load. A broken image like that reaches GRUB and then aborts with
-  `unaligned pointer 0x…` / `Aborted. Press any key to exit.` and no other message.
+  `i386-efi`, so `grub-mkrescue` has neither an `i386-pc` core image for BIOS/CSM nor an
+  `x86_64-efi` image for 64-bit UEFI. `targets/support/create-iso.sh` does not check
+  `grub-mkrescue`'s exit status, so the build still "succeeds" and leaves an ISO with no loader a
+  normal machine can use.
 - The ISO boot theme is the repository-local `cdtar/grub-theme-natural-gentoo-remastered.tar.bz2`.
   `autocatalyst.sh` copies it into `build/cdtar/` and points the generated spec at that absolute
   path, so Catalyst's early cdtar lookup does not depend on the checkout path;
