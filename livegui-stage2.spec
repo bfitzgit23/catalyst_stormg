@@ -27,7 +27,6 @@ livecd/users: gentoo
 livecd/root_overlay: /home/bennji/Desktop/catalyst_stormg/root_overlay
 livecd/overlay: /home/bennji/Desktop/catalyst_stormg/overlay
 livecd/cdtar: @REPO_DIR@/cdtar/grub-theme-natural-gentoo-remastered.tar.bz2
-livecd/grub_theme: /boot/grub/themes/gentoo_frosted/theme.txt
 
 livecd/fsscript: /build-stormg/livecd_fsscript.sh
 livecd/rcadd: udev|sysinit udev-mount|sysinit acpid|default dbus|default gpm|default NetworkManager|default elogind|boot syslog-ng|default display-manager|default cupsd|default chronyd|default sshd|default

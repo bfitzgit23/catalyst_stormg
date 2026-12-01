@@ -332,10 +332,12 @@ of starting over (a cache save over GitHub's 10 GB limit only warns; the build s
 - The ISO boot theme is the repository-local `cdtar/grub-theme-natural-gentoo-remastered.tar.bz2`.
   `autocatalyst.sh` copies it into `build/cdtar/` and points the generated spec at that absolute
   path, so Catalyst's early cdtar lookup does not depend on the checkout path. The theme directory
-  inside the tarball is named `gentoo_frosted` and `livecd/grub_theme` names that same path:
-  Catalyst 4.2.0 ignores `livecd/grub_theme` and writes its hardcoded default
-  `/boot/grub/themes/gentoo_frosted/theme.txt`, so a tarball shipping any other directory name
-  leaves the ISO's `grub.cfg` pointing at a theme that is not on the disc.
+  inside the tarball is named `gentoo_frosted`, because Catalyst 4.2.0 writes a hardcoded
+  `set theme=/boot/grub/themes/gentoo_frosted/theme.txt` into the ISO's `grub.cfg`; a tarball
+  shipping any other directory name leaves `grub.cfg` pointing at a theme that is not on the disc.
+  The spec must not set `livecd/grub_theme`: 4.2.0 does not list that key among livecd-stage2's
+  valid values, and stage2 stops with `argument "livecd/grub_theme" not recognized`. Catalyst
+  master accepts the key, but only to override that same default path, so omitting it works on both.
 - Pre-existing modified `overlay/var/db/repos/gentoo/dev-python/*/Manifest` files are from the stale
   bundled snapshot — not our edits; leave them alone.
 - The committed `*.spec` still contain the hardcoded `/home/bennji/...` prefix by design; the
