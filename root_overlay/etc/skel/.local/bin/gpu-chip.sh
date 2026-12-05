@@ -19,7 +19,7 @@ set -u
 # Where gpu-switch.sh lives, derived from this file rather than $HOME: genmon
 # can run the command with a trimmed environment, and an unset HOME would trip
 # `set -u` before anything was printed.
-DIR=$(cd -- "$(dirname -- "$(readlink -f "$0")")" 2>/dev/null && pwd) || DIR=/home/bennji/.local/bin
+DIR=$(cd -- "$(dirname -- "$(readlink -f "$0")")" 2>/dev/null && pwd) || DIR=/usr/bin
 
 rd() { cat "$1" 2>/dev/null || true; }        # empty when absent or unreadable
 trim() { printf '%s' "$1" | tr -d ' '; }
