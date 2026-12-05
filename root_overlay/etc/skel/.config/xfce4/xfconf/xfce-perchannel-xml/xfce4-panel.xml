@@ -22,6 +22,7 @@
         <value type="int" value="11"/>
         <value type="int" value="6"/>
         <value type="int" value="7"/>
+        <value type="int" value="14"/>
         <value type="int" value="8"/>
         <value type="int" value="9"/>
         <value type="int" value="10"/>
@@ -181,6 +182,17 @@
       <property name="show-button-title" type="bool" value="true"/>
       <property name="button-title" type="string" value="Menu"/>
       <property name="button-icon" type="string" value="/usr/share/pixmaps/gentoo/misc/10389-gentoo-g-transparent.png"/>
+    </property>
+    <property name="plugin-14" type="string" value="genmon">
+      <!-- GPU chip: gpu-chip.sh prints the genmon XML; works with AMD or
+           NVIDIA. The command goes through sh so ~/.local/bin resolves for
+           every user, since genmon execs without shell expansion. -->
+      <property name="command" type="string" value="sh -c &quot;$HOME/.local/bin/gpu-chip.sh&quot;"/>
+      <property name="update-period" type="int" value="5000"/>
+      <property name="use-label" type="bool" value="false"/>
+      <property name="text" type="string" value=""/>
+      <property name="enable-single-row" type="bool" value="true"/>
+      <property name="font" type="string" value="JetBrains Mono 11"/>
     </property>
     <property name="plugin-13" type="string" value="docklike"/>
   </property>

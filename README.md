@@ -314,6 +314,45 @@ full live GUI ISO can exceed; the workflow exposes `runs_on`, `timeout_minutes` 
 re-run restores the synced tree, distfiles, bumped stage3 and catalyst chroots and resumes instead
 of starting over (a cache save over GitHub's 10 GB limit only warns; the build still ran).
 
+### GPU applet (XFCE panel chip, AMD + NVIDIA)
+
+A bar chip that reports the discrete GPU and gives one menu for the usual
+laptop-GPU tasks, on machines that render with the Intel iGPU and offload to an
+AMD or NVIDIA dGPU. It is the XFCE counterpart of the Hyprland/Quickshell bar
+chip that the same author ships elsewhere; both call the same `gpu-switch.sh`.
+
+| Path | Installed to | What it is |
+|---|---|---|
+| `root_overlay/etc/skel/.local/bin/gpu-chip.sh` | `~/.local/bin/` | genmon output: `<txt>GPU 48°C</txt>` (just `GPU` while the dGPU is parked), a tooltip with vendor, sensors, VRAM and the desktop renderer, and the click target |
+| `root_overlay/etc/skel/.local/bin/gpu-switch.sh` | `~/.local/bin/` | the menu: *Run App on <dGPU>*, *Switch Primary GPU to Intel (Battery)*, *Switch Primary GPU to <dGPU> (Performance)*, *Check Active GPUs*; also the verbs `run CMD…`, `status`, `intel`, `amd`, `nvidia`, `config` |
+| `root_overlay/usr/local/bin/install-gpu-chip.sh` | `/usr/local/bin/` | wires the chip + `SUPER+G` into an *existing* user (root, idempotent, `--check` to report only) |
+
+Both scripts detect the card themselves: `0x10de` = NVIDIA (values from
+`nvidia-smi`, falling back to sysfs when the driver or the daemon is absent) and
+`0x1002` = AMD (`amdgpu` sysfs). Offload uses `__NV_PRIME_RENDER_OFFLOAD=1
+__GLX_VENDOR_LIBRARY_NAME=nvidia` on NVIDIA and `DRI_PRIME=1` on AMD.
+
+New users get the chip through `/etc/skel`: `xfce4-panel.xml` carries it as
+panel item 14 (between the separators and the clock) and
+`xfce4-keyboard-shortcuts.xml` binds `SUPER+G`. `livegui-stage1.spec` pulls in
+`xfce-extra/xfce4-genmon-plugin` (the widget) and `xfce-extra/xfce4-notifyd`
+(without a notification daemon, `notify-send` fails silently and the switch
+feedback falls back to a popup window).
+
+Notes worth knowing before editing the XFCE config:
+
+- **Switching the primary GPU needs a re-login.** Under X11 the primary is
+  `Option "PrimaryGPU"` in `/etc/X11/xorg.conf.d/20-gpu-primary.conf`, read by
+  Xorg at startup; the script writes it with `sudo -n` and tells the user. On
+  NVIDIA the kernel also needs `nvidia_drm.modeset=1` for PRIME to take over.
+- **Do not patch `xfce4-panel.xml` under a running session.** `xfce4-panel`
+  rewrites the file from memory on exit and `xfconfd` caches the channel, so
+  edits made that way are silently reverted. Set the values with
+  `xfconf-query` while the panel is stopped (that is what the installer does);
+  the skel copy is for fresh home directories, where nothing is running yet.
+- genmon 4.x stores `command`, `update-period`, `use-label` (lowercase) and
+  writes its defaults over anything it does not recognise.
+
 ### Known remaining work
 - `overlay/` is gitignored, so it is not part of a fresh clone. `autocatalyst.sh` handles that by
   syncing a portage tree (`emerge --sync`, falling back to `emerge-webrsync`) when

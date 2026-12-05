@@ -250,6 +250,8 @@ livecd/packages:
 	xfce-extra/xfce4-whiskermenu-plugin
 	xfce-extra/xfce4-weather-plugin
 	xfce-extra/xfce4-pulseaudio-plugin
+	xfce-extra/xfce4-genmon-plugin
+	xfce-extra/xfce4-notifyd
 	xfce-base/xfce4-power-manager
 	x11-themes/adw-gtk3
 	x11-misc/lightdm

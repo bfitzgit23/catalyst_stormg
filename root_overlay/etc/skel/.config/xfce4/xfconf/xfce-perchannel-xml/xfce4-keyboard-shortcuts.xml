@@ -32,6 +32,8 @@
       <property name="&lt;Alt&gt;&lt;Super&gt;s" type="empty"/>
     </property>
     <property name="custom" type="empty">
+      <!-- GPU menu, same chord as the Hyprland install; sh -c so $HOME expands -->
+      <property name="&lt;Super&gt;g" type="string" value="sh -c &quot;$HOME/.local/bin/gpu-switch.sh&quot;"/>
       <property name="&lt;Alt&gt;F2" type="string" value="xfce4-appfinder --collapsed">
         <property name="startup-notify" type="bool" value="true"/>
       </property>
