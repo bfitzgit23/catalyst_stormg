@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Storm Shell
+Comment=Start the AuroraDE shell
+Exec=/usr/bin/stormui
+TryExec=/usr/bin/stormui
+Terminal=false
+Categories=System;
+Keywords=aurora;storm;shell;

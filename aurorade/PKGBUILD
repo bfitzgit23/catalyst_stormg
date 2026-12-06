@@ -1,0 +1,53 @@
+# Maintainer: StormOS Dev
+pkgname=stormui-git
+pkgver=0.2.0
+pkgrel=1
+pkgdesc="StormOS Aurora desktop shell and apps over a minimal Xfce substrate"
+arch=('x86_64')
+url="https://github.com/stormos"
+license=('GPL3')
+depends=('python' 'electron' 'xfwm4' 'xfce4-settings' 'xfconf' 'xfce4-notifyd')
+optdepends=('xfce4-terminal: terminal used by the update action'
+            'lightdm: session login'
+            'polkit-gnome: authentication agent in the Storm session (pkexec prompts)'
+            'brightnessctl: panel and keyboard backlight control'
+            'power-profiles-daemon: battery power profiles'
+            'envycontrol: switchable graphics on hybrid laptops'
+            'cpupower: CPU governor changes without direct sysfs access'
+            'pciutils: GPU detection (lspci)')
+provides=('stormui')
+conflicts=('stormui')
+source=()
+md5sums=()
+
+package() {
+  local d="$startdir"
+  local lib="$pkgdir/usr/lib/stormui"
+
+  install -dm755 "$lib/frontend" "$lib/apps" "$lib/backend" "$lib/vendor/xterm" \
+                 "$pkgdir/usr/bin" "$pkgdir/usr/share/xsessions" \
+                 "$pkgdir/usr/share/applications" "$pkgdir/etc/skel/.config/storm" \
+                 "$pkgdir/usr/lib/systemd/user"
+
+  install -Dm644 "$d/main.js"       "$lib/main.js"
+  install -Dm644 "$d/package.json"  "$lib/package.json"
+  install -Dm644 "$d/frontend/index.html"  "$lib/frontend/index.html"
+  install -Dm644 "$d/frontend/styles.css"  "$lib/frontend/styles.css"
+  install -Dm644 "$d/frontend/renderer.js" "$lib/frontend/renderer.js"
+  install -Dm644 "$d/apps/files.html"      "$lib/apps/files.html"
+  install -Dm644 "$d/apps/terminal.html"   "$lib/apps/terminal.html"
+  install -Dm644 "$d/vendor/xterm/xterm.js"                "$lib/vendor/xterm/xterm.js"
+  install -Dm644 "$d/vendor/xterm/xterm.css"               "$lib/vendor/xterm/xterm.css"
+  install -Dm644 "$d/vendor/xterm/xterm-addon-fit.js"      "$lib/vendor/xterm/xterm-addon-fit.js"
+  install -Dm644 "$d/vendor/xterm/xterm-addon-web-links.js" "$lib/vendor/xterm/xterm-addon-web-links.js"
+  install -Dm755 "$d/backend/stormd.py" "$lib/backend/stormd.py"
+
+  install -Dm755 "$d/bin/stormui"      "$pkgdir/usr/bin/stormui"
+  install -Dm755 "$d/bin/storm-session" "$pkgdir/usr/bin/storm-session"
+  install -Dm755 "$d/bin/storm-key"    "$pkgdir/usr/bin/storm-key"
+  install -Dm755 "$d/bin/storm-browser" "$pkgdir/usr/bin/storm-browser"
+  install -Dm644 "$d/share/xsessions/aurora-de.desktop"   "$pkgdir/usr/share/xsessions/aurora-de.desktop"
+  install -Dm644 "$d/share/applications/stormui.desktop"  "$pkgdir/usr/share/applications/stormui.desktop"
+  install -Dm644 "$d/etc/skel/.config/storm/settings.json" "$pkgdir/etc/skel/.config/storm/settings.json"
+  install -Dm644 "$d/systemd/stormd.service" "$pkgdir/usr/lib/systemd/user/stormd.service"
+}

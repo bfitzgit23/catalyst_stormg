@@ -52,7 +52,7 @@ if id -u gentoo >/dev/null 2>&1; then
     done
 
     # Desktop launchers (only for applications that are actually installed).
-    for app in calamares gentoo-pkg-manager stormg-welcome firefox-bin gparted gentoo-handbook; do
+    for app in calamares gentoo-pkg-manager stormg-welcome stormui firefox-bin gparted gentoo-handbook; do
         desktop="/usr/share/applications/${app}.desktop"
         [ -e "$desktop" ] && ln -sf "$desktop" "/home/gentoo/Desktop/${app}.desktop"
     done
@@ -86,6 +86,11 @@ fi
 
 # Executed by trust-launch.desktop, 0644 in the repo.
 chmod 0755 /usr/local/bin/trust.sh
+
+# AuroraDE session and shell, 0644 in the repo.
+chmod 0755 /usr/bin/stormui /usr/bin/storm-session /usr/bin/storm-key /usr/bin/storm-browser
+chmod 0755 /usr/lib/stormui/backend/stormd.py
+chmod 0755 /usr/local/sbin/stormg-set-aurora-session
 
 # Executed by calamares' timeshift-setup shellprocess instance and by the
 # timeshift-initial-snapshot service, 0644 in the repo.

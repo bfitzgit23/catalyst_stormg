@@ -1,0 +1,84 @@
+#!/bin/sh
+# stormg-set-aurora-session — make AuroraDE the default LightDM session on an
+# installed system. Run by Calamares' shellprocess@aurora after the
+# displaymanager module, so it also repairs a lightdm.conf the module skipped.
+set -u
+
+LOG=/var/log/aurorade-postinstall.log
+exec >>"$LOG" 2>&1
+
+echo "=================================================="
+echo "AuroraDE post-install — $(date)"
+echo "=================================================="
+
+if [ "$(id -u)" -ne 0 ]; then
+    echo "ERROR: this script must be run as root" >&2
+    exit 1
+fi
+
+# Calamares chroots before running shellprocess, so ROOT is normally "/".
+if [ -n "${CALAMARES_TARGET_ROOT:-}" ]; then
+    TARGET_ROOT="$CALAMARES_TARGET_ROOT"
+elif [ -d /tmp/calamares-root ] && mount | grep -q 'on /tmp/calamares-root'; then
+    TARGET_ROOT=/tmp/calamares-root
+else
+    TARGET_ROOT=/
+fi
+
+SESSION="$TARGET_ROOT/usr/share/xsessions/aurora-de.desktop"
+if [ ! -f "$SESSION" ]; then
+    echo "AuroraDE session is not present in the target; nothing to configure" >&2
+    exit 0
+fi
+
+# ---------------------------------------------------------------- LightDM
+lightdm="$TARGET_ROOT/etc/lightdm/lightdm.conf"
+if [ -f "$lightdm" ]; then
+    if grep -q '^#\?user-session=' "$lightdm"; then
+        sed -i 's/^#\?user-session=.*/user-session=aurora-de/' "$lightdm"
+    else
+        printf '\n[Seat:*]\nuser-session=aurora-de\n' >> "$lightdm"
+    fi
+    if grep -q '^#\?autologin-session=' "$lightdm"; then
+        sed -i 's/^#\?autologin-session=.*/autologin-session=aurora-de/' "$lightdm"
+    fi
+
+    # The live image autologs in as gentoo. On the installed system that
+    # account usually does not exist, so drop the stale autologin and let the
+    # greeter show the user list with AuroraDE preselected.
+    if [ "$(sed -n 's/^autologin-user=//p' "$lightdm" | head -n1)" = "gentoo" ] \
+            && ! grep -q '^gentoo:' "$TARGET_ROOT/etc/passwd"; then
+        sed -i 's/^autologin-user=gentoo/#autologin-user=/' "$lightdm"
+        echo "Removed stale live autologin user 'gentoo'"
+    fi
+    echo "LightDM defaults set to AuroraDE (XFCE remains selectable)"
+fi
+
+# ------------------------------------------------------------- permissions
+lib="$TARGET_ROOT/usr/lib/stormui"
+if [ -d "$lib" ]; then
+    find "$lib" -type d -exec chmod 755 {} + 2>/dev/null || true
+    find "$lib" -type f -exec chmod 644 {} + 2>/dev/null || true
+    chmod 755 "$lib/backend/stormd.py" "$lib/main.js" 2>/dev/null || true
+    chmod 755 "$TARGET_ROOT/usr/bin/stormui" \
+              "$TARGET_ROOT/usr/bin/storm-session" \
+              "$TARGET_ROOT/usr/bin/storm-key" 2>/dev/null || true
+fi
+
+# ------------------------------------------------------------------ verify
+for relative in \
+    usr/bin/stormui \
+    usr/bin/storm-session \
+    usr/share/xsessions/aurora-de.desktop \
+    usr/lib/stormui/backend/stormd.py \
+    usr/lib/stormui/frontend/index.html
+do
+    if [ -e "$TARGET_ROOT/$relative" ]; then
+        echo "  ok: /$relative"
+    else
+        echo "  MISSING: /$relative" >&2
+    fi
+done
+
+echo "AuroraDE post-install complete"
+exit 0

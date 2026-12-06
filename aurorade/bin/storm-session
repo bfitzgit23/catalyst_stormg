@@ -1,0 +1,95 @@
+#!/bin/sh
+# storm-session — the AuroraDE desktop session.
+#
+# Starts only the Xfce substrate Aurora still needs, then hands the session to
+# the Storm shell. Everything the user sees (bar, dock, launcher, files,
+# settings, notifications surface) is Storm; xfce4-session and xfce4-panel are
+# deliberately not used.
+#
+#   xfsettingsd   XSETTINGS daemon — GTK apps read theme/font/cursor through it
+#   xfwm4         window manager + compositor (no replacement exists yet)
+#   xfce4-notifyd implements org.freedesktop.Notifications on the session bus
+#   stormd        system bridge on 127.0.0.1:9876
+#   stormui       the shell; when it exits, the session ends
+set -u
+
+export XDG_CURRENT_DESKTOP=AuroraDE
+export XDG_SESSION_DESKTOP=AuroraDE
+export DESKTOP_SESSION=aurora-de
+
+# A session bus and runtime dir are required by xfsettingsd, xfce4-notifyd and
+# GTK apps. LightDM provides both; a bare `startx` does not.
+if [ -z "${XDG_RUNTIME_DIR:-}" ]; then
+    XDG_RUNTIME_DIR="/tmp/runtime-$(id -u)"
+    export XDG_RUNTIME_DIR
+    mkdir -p "$XDG_RUNTIME_DIR"
+    chmod 700 "$XDG_RUNTIME_DIR"
+fi
+if [ -z "${DBUS_SESSION_BUS_ADDRESS:-}" ] && command -v dbus-launch >/dev/null 2>&1; then
+    eval "$(dbus-launch --sh-syntax)"
+fi
+
+# One XSETTINGS daemon, otherwise GTK apps fall back to unstyled defaults.
+if command -v xfsettingsd >/dev/null 2>&1; then
+    xfsettingsd --daemon >/dev/null 2>&1 &
+fi
+
+# Window manager: --replace takes over from any previous instance.
+if command -v xfwm4 >/dev/null 2>&1; then
+    xfwm4 --replace >/dev/null 2>&1 &
+fi
+sleep 0.4
+
+# Apps assume a notification server exists even if Storm draws the popups.
+if command -v xfce4-notifyd >/dev/null 2>&1; then
+    xfce4-notifyd >/dev/null 2>&1 &
+fi
+
+# pkexec-driven actions (GPU/CPU switching, governor fallback) need an
+# authentication agent in the session; without one the password prompt cannot
+# appear and the action fails instead of asking.
+for agent in \
+    /usr/libexec/polkit-gnome-authentication-agent-1 \
+    /usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1 \
+    /usr/libexec/polkit-mate-authentication-agent-1 \
+    /usr/lib/mate-polkit/polkit-mate-authentication-agent-1 \
+    /usr/bin/lxpolkit
+do
+    if [ -x "$agent" ]; then
+        "$agent" >/dev/null 2>&1 &
+        break
+    fi
+done
+
+# System bridge for the shell (files, system stats, xfconf, launch).
+if command -v python3 >/dev/null 2>&1; then
+    if ! python3 - <<'PY' >/dev/null 2>&1
+import urllib.request
+urllib.request.urlopen("http://127.0.0.1:9876/api/health", timeout=1)
+PY
+    then
+        python3 /usr/lib/stormui/backend/stormd.py --port 9876 >/dev/null 2>&1 &
+        sleep 0.3
+    fi
+fi
+
+# Hardware keys: bind the XF86 brightness (panel + keyboard) and volume keys to
+# storm-key, so a physical key and the Control Center share one code path.
+bind_key() {
+    command -v xfconf-query >/dev/null 2>&1 || return 0
+    xfconf-query -c xfce4-keyboard-shortcuts -p "/commands/custom/$1" -n -t string \
+        -s "storm-key $2" >/dev/null 2>&1 \
+      || xfconf-query -c xfce4-keyboard-shortcuts -p "/commands/custom/$1" \
+        -s "storm-key $2" >/dev/null 2>&1
+}
+
+bind_key XF86MonBrightnessUp brightness-up
+bind_key XF86MonBrightnessDown brightness-down
+bind_key XF86KbdBrightnessUp kbdlight-up
+bind_key XF86KbdBrightnessDown kbdlight-down
+bind_key XF86AudioRaiseVolume volume-up
+bind_key XF86AudioLowerVolume volume-down
+bind_key XF86AudioMute volume-mute
+
+# The shell owns the session lifetime.
+exec stormui

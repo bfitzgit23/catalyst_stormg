@@ -1,0 +1,58 @@
+#!/bin/sh
+# stormui — launch the AuroraDE shell.
+#
+# Electron is the native host: it can create the borderless, always-on-top,
+# skip-taskbar desktop window the shell is designed around. Gentoo's main tree
+# has no electron atom, so the live image falls back to a kiosk browser
+# (Firefox or Chromium) pointed at the same files. The UI talks to stormd over
+# HTTP, so every panel, app and hardware control works in both hosts; only the
+# desktop-layer window itself is exclusive to Electron.
+set -u
+
+LIB=/usr/lib/stormui
+APP=""
+
+while [ $# -gt 0 ]; do
+    case "$1" in
+        --app) APP="${2:-}"; shift 2 ;;
+        --dev) shift ;;
+        *)     shift ;;
+    esac
+done
+
+if [ ! -f "$LIB/frontend/index.html" ]; then
+    echo "stormui: $LIB/frontend/index.html is missing" >&2
+    exit 1
+fi
+
+if command -v electron >/dev/null 2>&1; then
+    if [ -n "$APP" ]; then
+        exec electron "$LIB" --app "$APP"
+    fi
+    exec electron "$LIB"
+fi
+
+if [ -n "$APP" ]; then
+    [ -f "$LIB/apps/$APP.html" ] || {
+        echo "stormui: unknown app '$APP'" >&2
+        exit 1
+    }
+    TARGET="file://$LIB/apps/$APP.html"
+else
+    TARGET="file://$LIB/frontend/index.html"
+fi
+
+for browser in firefox-bin firefox chromium chromium-browser google-chrome-stable; do
+    command -v "$browser" >/dev/null 2>&1 || continue
+    case "$browser" in
+        firefox*)
+            exec "$browser" --kiosk "$TARGET" ;;
+        *)
+            exec "$browser" --kiosk --app="$TARGET" --no-first-run \
+                --disable-features=Translate,MediaRouter \
+                --disable-session-crashed-bubble ;;
+    esac
+done
+
+echo "stormui: neither electron nor a supported browser was found" >&2
+exit 1

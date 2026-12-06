@@ -1,0 +1,15 @@
+#!/bin/sh
+# storm-browser — open the first installed web browser.
+#
+# The shell's launcher calls this instead of a hard-coded browser name, because
+# Gentoo installs `firefox-bin` while Arch installs `firefox`.
+set -u
+
+for browser in firefox firefox-bin chromium chromium-browser google-chrome-stable; do
+    if command -v "$browser" >/dev/null 2>&1; then
+        exec "$browser" "$@"
+    fi
+done
+
+echo "storm-browser: no supported browser is installed" >&2
+exit 1

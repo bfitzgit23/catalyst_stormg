@@ -256,6 +256,8 @@ livecd/packages:
 	x11-themes/adw-gtk3
 	x11-misc/lightdm
 	x11-misc/lightdm-gtk-greeter
+	x11-apps/xinit
+	gnome-extra/polkit-gnome
 	gui-libs/display-manager-init
 	gnome-extra/nm-applet
 	app-cdr/xfburn

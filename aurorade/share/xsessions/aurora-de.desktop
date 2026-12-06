@@ -1,0 +1,9 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=AuroraDE
+Comment=StormOS Aurora desktop environment
+Exec=/usr/bin/storm-session
+TryExec=/usr/bin/storm-session
+DesktopNames=AuroraDE;Storm;
+Keywords=aurora;storm;desktop;shell;
