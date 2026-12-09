@@ -30,6 +30,11 @@ sudo sed -i -e 's/^user-session=.*/user-session=xfce/' \
             /etc/lightdm/lightdm.conf
 ```
 
+If the shell exits non-zero (no Electron and no supported browser, or a crash
+before the first window), `storm-session` starts `startxfce4` instead of
+leaving a black screen. A deliberate logout exits cleanly and does not trigger
+this.
+
 ## No display manager
 
 LightDM remains the default. To boot straight to a text console instead:

@@ -91,5 +91,14 @@ bind_key XF86AudioRaiseVolume volume-up
 bind_key XF86AudioLowerVolume volume-down
 bind_key XF86AudioMute volume-mute
 
-# The shell owns the session lifetime.
-exec stormui
+# The shell owns the session lifetime. A clean exit ends the session. A non-zero
+# exit means it could not start at all (no Electron and no supported browser,
+# or a crash before the first window), so hand the session to XFCE instead of
+# leaving a black screen.
+stormui
+status=$?
+if [ "$status" -ne 0 ] && command -v startxfce4 >/dev/null 2>&1; then
+    echo "AuroraDE exited with status $status; starting the XFCE session" >&2
+    exec startxfce4
+fi
+exit "$status"
