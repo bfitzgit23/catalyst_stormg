@@ -22,7 +22,7 @@
   --line-strong:rgba(140,190,240,.22);
 
   /* text */
-  --text:#e9f1fb;
+  --text:#c9ebf6;
   --muted:#8ba0bd;
   --dim:#5b6f8c;
 
@@ -189,7 +189,7 @@ body.wallpaper-off #desktop{display:none}
 }
 #menuBtn{
   display:flex; align-items:center; gap:9px; height:30px; padding:0 13px 0 10px;
-  border-radius:99px 8px 8px 99px;
+  border-radius:99px;
   background:color-mix(in srgb, var(--amber) 16%, transparent);
   border:1px solid color-mix(in srgb, var(--amber) 30%, transparent);
 }
