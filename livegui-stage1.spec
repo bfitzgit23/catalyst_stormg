@@ -254,6 +254,19 @@ livecd/packages:
 	xfce-extra/xfce4-notifyd
 	xfce-base/xfce4-power-manager
 	x11-themes/adw-gtk3
+	# AetherDE web desktop: Python bridge, Node gateway, GUI and X11 plumbing.
+	dev-python/python-xlib
+	dev-python/dbus-next
+	dev-python/psutil
+	dev-python/fastapi
+	dev-python/uvicorn
+	net-libs/nodejs
+	x11-misc/picom
+	x11-apps/xprop
+	x11-apps/xinit
+	# node-gyp needs a compiler and make to build node-pty in the ISO.
+	sys-devel/gcc
+	sys-devel/make
 	x11-misc/lightdm
 	x11-misc/lightdm-gtk-greeter
 	gui-libs/display-manager-init
