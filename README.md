@@ -63,6 +63,34 @@ silently drift:
   `settings.conf` does *not* use those modules (this build installs from the bundled squashfs via
   `unpackfs`), but they are available, and `calamares-debug` understands them.
 
+### Symptom: the ISO stops at a text login prompt instead of LightDM/XFCE
+
+LightDM 1.32 (the Gentoo `x11-misc/lightdm` we install) defaults
+`logind-check-graphical` to `true`: it waits until elogind reports the seat as
+graphical before it starts the X server. elogind only reports a seat as
+graphical when a DRM/KMS device exists. The live ISO has no `nvidia-drivers`
+(`VIDEO_CARDS` in `config/stages/make.conf` leaves `nvidia` out), and
+`root_overlay/etc/modprobe.d/` blacklists `nouveau`. Nouveau is kept out of the
+build on purpose: `nouveau` and `nvk` are not in `VIDEO_CARDS` either. On a
+machine whose GPU has no kernel KMS driver that leaves no DRM device at all, so
+LightDM waits forever and all you see is the tty1 `login:` prompt from inittab.
+
+Fixed in `root_overlay/etc/lightdm/lightdm.conf`: it sets
+`logind-check-graphical=false` in `[LightDM]`, so LightDM starts X without
+waiting for logind. This is also what the Gentoo `lightdm` ebuild tells NVIDIA
+users to set. On such cards X falls back to the `vesa`/`fbdev` drivers, which
+stay in `VIDEO_CARDS`.
+
+The `nouveau` kernel module is still shipped inside
+`sys-kernel/gentoo-kernel-bin`, but the `blacklist nouveau` lines stop it from
+loading. Keeping the module itself out would need a custom kernel config, not
+the binary dist-kernel this build uses.
+
+If the console prompt still appears after a rebuild, the LightDM log on the ISO
+is `/var/log/lightdm/lightdm.log`; `rc-service display-manager status` and
+`ls /sys/class/drm` on the ISO show whether LightDM is running and whether the
+GPU exposed a DRM device.
+
 ### Config notes (already applied here)
 
 - `root_overlay/etc/calamares/settings.conf` now defines the `instances:` entry for
