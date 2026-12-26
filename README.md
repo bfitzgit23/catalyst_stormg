@@ -101,6 +101,12 @@ GPU exposed a DRM device.
 - `root_overlay/etc/calamares/modules/finished.conf` now uses `reboot` instead of
   `systemctl -i reboot` (this build is OpenRC, not systemd).
 - `root_overlay/etc/calamares/modules/displaymanager.conf` defaults the desktop environment to XFCE.
+- The live desktop launchers in `/home/gentoo/Desktop/` are copies of
+  `/usr/share/applications/*.desktop`, not symlinks. `livecd_fsscript.sh` used to
+  symlink them, and `chown -R gentoo:users /home/gentoo` follows symlinks: it
+  changed the target files' owner and left the desktop shortcuts owned by root,
+  so `trust.sh` could not `chmod`/`gio set` them as `gentoo`. The script now
+  copies the launchers and uses `chown -hR`.
 - `root_overlay/etc/calamares/modules/partition.conf` now uses the `efi:` block (the top-level
   `efiSystemPartition:` alias is deprecated and only printed warnings), sets `luksGeneration`,
   and adds `essentialMounts: ["live-*", "control", "ventoy"]` so the partition step never tries

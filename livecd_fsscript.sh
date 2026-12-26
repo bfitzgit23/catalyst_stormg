@@ -52,12 +52,16 @@ if id -u gentoo >/dev/null 2>&1; then
     done
 
     # Desktop launchers (only for applications that are actually installed).
+    # Copy them instead of symlinking: a symlink to /usr/share/applications
+    # stays owned by root after the chown below, and XFCE's trust script runs
+    # chmod/gio as gentoo.
     for app in calamares gentoo-pkg-manager stormg-welcome firefox-bin gparted gentoo-handbook; do
         desktop="/usr/share/applications/${app}.desktop"
-        [ -e "$desktop" ] && ln -sf "$desktop" "/home/gentoo/Desktop/${app}.desktop"
+        [ -e "$desktop" ] && cp "$desktop" "/home/gentoo/Desktop/${app}.desktop"
     done
 
-    chown -R gentoo:users /home/gentoo
+    # -h changes symlinks themselves, not files they point to.
+    chown -hR gentoo:users /home/gentoo
 fi
 
 # root_overlay/etc/locale.gen already enables en_US.UTF-8.
